@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261129-1156">
+<meta name="build" content="20261129-1214">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" id="metaTheme" content="#F3F4F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -1158,7 +1158,7 @@ $("recExport").addEventListener("click", async () => {
 });
 
 /* ---------- refresh: pull down on the home screen, or the settings button ---------- */
-const VERSION = "20261129-1156";
+const VERSION = "20261129-1214";
 $("verSub").textContent = "Build " + VERSION;
 function hardReload(){ toast("Updating…"); const u = new URL(location.href); u.searchParams.set("v", Date.now()); setTimeout(() => location.replace(u.toString()), 150); }
 $("updateBtn").addEventListener("click", hardReload);
@@ -1169,22 +1169,31 @@ $("updateBtn").addEventListener("click", hardReload);
   const end = () => { if(y0 != null && pulled > 110) hardReload(); y0 = null; pulled = 0; ptr.style.transform = ""; ptr.classList.remove("arm"); };
   home.addEventListener("touchend", end); home.addEventListener("touchcancel", end);
 })();
-if(location.search.includes("v=")) history.replaceState(null, "", location.pathname);
-/* automatic update check: read the build stamp from the first bytes of the live file and compare with this copy */
+const cameFromReload = location.search.includes("v=");
+if(cameFromReload) history.replaceState(null, "", location.pathname);
+/* automatic update check: read the build stamp from the first bytes of the live file and compare with this copy.
+   A newer build triggers one reload. If that reload still brings back this copy (GitHub's CDN can serve the old file for a
+   minute or two after a deploy) it tries again after 90 s, up to four times per build, so it recovers by itself and never loops. */
 let lastCheck = 0;
-async function checkUpdate(){
+async function checkUpdate(force){
   if(location.protocol === "file:" || running) return;
-  const now = Date.now(); if(now - lastCheck < 300000) return; lastCheck = now;
+  const now = Date.now(); if(!force && now - lastCheck < 300000) return; lastCheck = now;
   try{
     const r = await fetch(location.pathname + "?c=" + now, { headers:{ Range:"bytes=0-1500" }, cache:"no-store" });
     if(!r.ok) return;
     const m = (await r.text()).match(/name="build" content="([^"]+)"/); if(!m) return;
-    const live = m[1]; if(live === VERSION) return;
-    if(store.get("dm.reloadedFor", "") === live) return;   /* already tried once for this build; never loop */
-    store.set("dm.reloadedFor", live); toast("New version found, updating…"); setTimeout(hardReload, 900);
+    const live = m[1]; if(live === VERSION){ store.del("dm.reloadTries"); return; }
+    const tr = store.get("dm.reloadTries", {}), same = tr.live === live, n = same ? (tr.n || 0) : 0, at = same ? (tr.at || 0) : 0;
+    if(n >= 4) return;                                   /* given up on this build for now; pull-down and the button still force it */
+    if(now - at < 90000){                                /* reloaded very recently and still on the old copy: wait, then try again */
+      toast(`Still on build ${VERSION}, the update hasn't reached this phone yet. Retrying shortly…`);
+      clearTimeout(checkUpdate.t); checkUpdate.t = setTimeout(() => checkUpdate(true), 90000 - (now - at) + 500); return;
+    }
+    store.set("dm.reloadTries", { live, n: n + 1, at: now });
+    toast(n ? "New version still arriving, trying again…" : "New version found, updating…"); setTimeout(hardReload, 900);
   }catch(e){}
 }
-setTimeout(checkUpdate, 1500);
+setTimeout(() => checkUpdate(cameFromReload), 1500);
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") checkUpdate(); });
 
 /* offline: a service worker keeps the app shell and fonts cached once it has loaded over https */
