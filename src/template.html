@@ -58,8 +58,6 @@
 :root[data-theme="demidov"] body{font-family:var(--head)}
 :root[data-theme="demidov"] .greet h1,:root[data-theme="demidov"] .hero h2,:root[data-theme="demidov"] .endwrap h2,:root[data-theme="demidov"] .sheet h3,:root[data-theme="demidov"] .top .title,:root[data-theme="demidov"] .sec b{font-family:var(--head);font-weight:400;text-transform:uppercase;letter-spacing:.08em}
 :root[data-theme="demidov"] .greet h1{font-size:1.45rem;line-height:1.3}
-:root[data-theme="demidov"] .greet h1 .long{display:none}
-:root[data-theme="demidov"] .greet h1 .short{display:inline}
 :root[data-theme="demidov"] .greet h1::first-letter{color:var(--acc)}
 :root[data-theme="demidov"] .greet .k{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;color:var(--acc)}
 :root[data-theme="demidov"] .hero{background:#0A0A0A;border:1px solid #2A2A2A}
@@ -141,6 +139,8 @@
 .ptr{position:fixed;left:0;right:0;top:0;z-index:15;display:flex;justify-content:center;pointer-events:none;transform:translateY(-3rem);transition:transform .2s}
 .ptr span{background:var(--card);color:var(--ink2);box-shadow:var(--shadow2);border-radius:999px;padding:.45rem .9rem;font-size:.78rem;font-weight:600}
 .ptr.arm span{color:var(--acc)}
+.upd{position:fixed;left:50%;top:calc(var(--sat) + .55rem);transform:translate(-50%,-4rem);z-index:16;background:var(--btn);color:var(--btn-ink);box-shadow:var(--shadow);border-radius:999px;padding:.5rem 1rem;font-size:.8rem;font-weight:600;white-space:nowrap;transition:transform .35s cubic-bezier(.2,.8,.2,1)}
+.upd.on{transform:translate(-50%,0)}
 .mark,.artmark,.brand{display:none}
 :root[data-theme="demidov"] .mark{display:block;position:absolute;inset:-4%;width:108%;height:108%;color:#fff;will-change:transform}
 :root[data-theme="demidov"] .ring{display:none}
@@ -183,7 +183,6 @@ svg{display:block}
 .greet{flex:none}
 .greet .k{color:var(--ink2);font-size:.8rem;line-height:1.25}
 .greet h1{font-weight:600;font-size:1.4rem;line-height:1.2;margin:.1rem 0 0;letter-spacing:-.01em}
-.greet h1 .short{display:none}
 .modes{display:flex;gap:.25rem;flex:none}
 .modes button{color:var(--ink2);border-radius:.9rem;height:2.25rem;padding:0 1rem;font-weight:500;font-size:.95rem;transition:background .2s,color .2s}
 .modes button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow2);font-weight:600}
@@ -396,6 +395,7 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
 <body>
 <div class="wash"></div>
 <div class="ptr" id="ptr"><span id="ptrT">Pull to refresh</span></div>
+<button class="upd" id="upd" aria-hidden="true">New version ready · tap to update</button>
 <div class="app">
 
 <!-- ================= HOME ================= -->
@@ -407,7 +407,7 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
   </div>
   <div class="greet">
     <div class="k" id="greetK"></div>
-    <h1><span class="long">Ready for today's practice?</span><span class="short">Ready to practise?</span></h1>
+    <h1 id="greetH">Ready for today's practice?</h1>
   </div>
   <div class="modes" id="modes">
     <button data-m="full" aria-pressed="true">Full</button>
@@ -679,6 +679,7 @@ function applyTheme(){
   const r = document.documentElement;
   if(settings.theme === "system") r.removeAttribute("data-theme"); else r.setAttribute("data-theme", settings.theme);
   if(settings.theme === "demidov" && settings.demidovLight) r.setAttribute("data-variant", "light"); else r.removeAttribute("data-variant");
+  $("greetH").textContent = settings.theme === "demidov" ? "Ready to practise?" : "Ready for today's practice?";   /* the uppercase Demidov headline needs the shorter line */
   const dark = settings.theme === "dark" || (settings.theme === "system" && matchMedia("(prefers-color-scheme: dark)").matches);
   $("metaTheme").setAttribute("content", settings.theme === "demidov" ? (settings.demidovLight ? "#FFFFFF" : "#000000") : dark ? "#0E1015" : "#F3F4F8");
   $("themeSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === settings.theme ? "true" : "false"));
@@ -1175,12 +1176,12 @@ $("updateBtn").addEventListener("click", hardReload);
   const end = () => { if(y0 != null && pulled > 110) hardReload(); y0 = null; pulled = 0; ptr.style.transform = ""; ptr.classList.remove("arm"); };
   home.addEventListener("touchend", end); home.addEventListener("touchcancel", end);
 })();
-const cameFromReload = location.search.includes("v=");
-if(cameFromReload) history.replaceState(null, "", location.pathname);
-/* automatic update check: read the build stamp from the first bytes of the live file and compare with this copy.
-   A newer build triggers one reload. If that reload still brings back this copy (GitHub's CDN can serve the old file for a
-   minute or two after a deploy) it tries again after 90 s, up to four times per build, so it recovers by itself and never loops. */
-let lastCheck = 0;
+if(location.search.includes("v=")) history.replaceState(null, "", location.pathname);
+/* update check: read the build stamp from the first bytes of the live file and compare with this copy. A newer build shows a
+   pill to tap; the page is never reloaded from under the user (an automatic reload at launch left the home-screen app frozen
+   on iPhone). Opening the app afresh loads the newest build anyway, and the pull-down and the Settings button still force it. */
+let lastCheck = 0, pendingBuild = "";
+function showUpdatePill(on){ const u = $("upd"); u.classList.toggle("on", !!on); u.setAttribute("aria-hidden", on ? "false" : "true"); }
 async function checkUpdate(force){
   if(location.protocol === "file:" || running) return;
   const now = Date.now(); if(!force && now - lastCheck < 300000) return; lastCheck = now;
@@ -1188,18 +1189,12 @@ async function checkUpdate(force){
     const r = await fetch(location.pathname + "?c=" + now, { headers:{ Range:"bytes=0-1500" }, cache:"no-store" });
     if(!r.ok) return;
     const m = (await r.text()).match(/name="build" content="([^"]+)"/); if(!m) return;
-    const live = m[1]; if(live === VERSION){ store.del("dm.reloadTries"); return; }
-    const tr = store.get("dm.reloadTries", {}), same = tr.live === live, n = same ? (tr.n || 0) : 0, at = same ? (tr.at || 0) : 0;
-    if(n >= 4) return;                                   /* given up on this build for now; pull-down and the button still force it */
-    if(now - at < 90000){                                /* reloaded very recently and still on the old copy: wait, then try again */
-      toast(`Still on build ${VERSION}, the update hasn't reached this phone yet. Retrying shortly…`);
-      clearTimeout(checkUpdate.t); checkUpdate.t = setTimeout(() => checkUpdate(true), 90000 - (now - at) + 500); return;
-    }
-    store.set("dm.reloadTries", { live, n: n + 1, at: now });
-    toast(n ? "New version still arriving, trying again…" : "New version found, updating…"); setTimeout(hardReload, 900);
+    const live = m[1]; if(live === VERSION){ pendingBuild = ""; showUpdatePill(false); return; }
+    if(pendingBuild !== live){ pendingBuild = live; showUpdatePill(true); vibrate(8); }
   }catch(e){}
 }
-setTimeout(() => checkUpdate(cameFromReload), 1500);
+$("upd").addEventListener("click", () => { showUpdatePill(false); hardReload(); });
+setTimeout(checkUpdate, 2500);
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible") checkUpdate(); });
 
 /* offline: a service worker keeps the app shell and fonts cached once it has loaded over https */
