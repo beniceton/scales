@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261129-1214">
+<meta name="build" content="20261129-1236">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" id="metaTheme" content="#F3F4F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -58,9 +58,12 @@
 :root[data-theme="demidov"] body{font-family:var(--head)}
 :root[data-theme="demidov"] .greet h1,:root[data-theme="demidov"] .hero h2,:root[data-theme="demidov"] .endwrap h2,:root[data-theme="demidov"] .sheet h3,:root[data-theme="demidov"] .top .title,:root[data-theme="demidov"] .sec b{font-family:var(--head);font-weight:400;text-transform:uppercase;letter-spacing:.08em}
 :root[data-theme="demidov"] .greet h1{font-size:1.45rem;line-height:1.3}
+:root[data-theme="demidov"] .greet h1 .long{display:none}
+:root[data-theme="demidov"] .greet h1 .short{display:inline}
 :root[data-theme="demidov"] .greet h1::first-letter{color:var(--acc)}
 :root[data-theme="demidov"] .greet .k{text-transform:uppercase;letter-spacing:.12em;font-size:.72rem;color:var(--acc)}
 :root[data-theme="demidov"] .hero{background:#0A0A0A;border:1px solid #2A2A2A}
+:root[data-theme="demidov"] .dur .seg{background:#1A1A1A}
 :root[data-theme="demidov"] .hero h2{font-size:1.15rem}
 :root[data-theme="demidov"] .art .a{border-color:var(--acc);opacity:.8}
 :root[data-theme="demidov"] .art .b{border-color:#fff;opacity:.5}
@@ -104,6 +107,7 @@
   color-scheme:light;
 }
 :root[data-theme="demidov"][data-variant="light"] .hero{background:#F6F6F6;border:1px solid #E4E4E4}
+:root[data-theme="demidov"][data-variant="light"] .dur .seg{background:#E6E6E6}
 :root[data-theme="demidov"][data-variant="light"] .modes button[aria-pressed="true"]{background:#fff;color:#000;box-shadow:var(--shadow2)}
 :root[data-theme="demidov"][data-variant="light"] .mark,:root[data-theme="demidov"][data-variant="light"] .artmark,:root[data-theme="demidov"][data-variant="light"] .brandmark{color:#000}
 :root[data-theme="demidov"][data-variant="light"] .brand,:root[data-theme="demidov"][data-variant="light"] .brand small{color:#000}
@@ -134,7 +138,7 @@
 .rb.rec{background:var(--acc);color:#fff}
 .rb.live{background:#D33021;color:#fff;animation:blink 1s ease-in-out infinite}
 @keyframes blink{50%{opacity:.55}}
-.ptr{position:fixed;left:0;right:0;top:var(--sat);z-index:15;display:flex;justify-content:center;pointer-events:none;transform:translateY(-3rem);transition:transform .2s}
+.ptr{position:fixed;left:0;right:0;top:0;z-index:15;display:flex;justify-content:center;pointer-events:none;transform:translateY(-3rem);transition:transform .2s}
 .ptr span{background:var(--card);color:var(--ink2);box-shadow:var(--shadow2);border-radius:999px;padding:.45rem .9rem;font-size:.78rem;font-weight:600}
 .ptr.arm span{color:var(--acc)}
 .mark,.artmark,.brand{display:none}
@@ -144,8 +148,7 @@
 :root[data-theme="demidov"] .wave{display:none}
 :root[data-theme="demidov"] .corelbl span{font-family:var(--head);font-weight:300;letter-spacing:.1em;text-transform:uppercase;font-size:.9rem}
 :root[data-theme="demidov"] .art .a,:root[data-theme="demidov"] .art .b{display:none}
-:root[data-theme="demidov"] .art{right:.5rem;top:.5rem;width:4.6rem;height:4.6rem;opacity:1}
-:root[data-theme="demidov"] .hero h2,:root[data-theme="demidov"] .hero .m{max-width:calc(100% - 5.2rem)}
+:root[data-theme="demidov"] .art{right:.9rem;bottom:.55rem;width:3.4rem;height:3.4rem;opacity:1}
 :root[data-theme="demidov"] .artmark{display:block;width:100%;height:100%;color:#fff;animation:spin 90s linear infinite}
 :root[data-theme="demidov"] .brand{display:flex;align-items:center;gap:.45rem;line-height:1;font-family:var(--head);color:#fff;font-weight:400;font-size:.95rem;letter-spacing:.16em;text-transform:uppercase;white-space:nowrap}
 :root[data-theme="demidov"] .brand i{font-style:normal;color:var(--acc)}
@@ -180,16 +183,22 @@ svg{display:block}
 .greet{flex:none}
 .greet .k{color:var(--ink2);font-size:.8rem;line-height:1.25}
 .greet h1{font-weight:600;font-size:1.4rem;line-height:1.2;margin:.1rem 0 0;letter-spacing:-.01em}
+.greet h1 .short{display:none}
 .modes{display:flex;gap:.25rem;flex:none}
 .modes button{color:var(--ink2);border-radius:.9rem;height:2.25rem;padding:0 1rem;font-weight:500;font-size:.95rem;transition:background .2s,color .2s}
 .modes button[aria-pressed="true"]{background:var(--card);color:var(--ink);box-shadow:var(--shadow2);font-weight:600}
 .hero{flex:none;border-radius:1.3rem;padding:.95rem 1.1rem;background:linear-gradient(135deg,var(--lav),var(--lav2));position:relative;overflow:hidden}
-.hero h2{font-weight:600;font-size:1.15rem;line-height:1.25;margin:0;max-width:calc(100% - 5.5rem);position:relative;z-index:1}
-.hero .m{color:var(--ink2);font-size:.88rem;margin-top:.25rem;position:relative;z-index:1;max-width:calc(100% - 5.5rem)}
+.hero h2{font-weight:600;font-size:1.15rem;line-height:1.25;margin:0;position:relative;z-index:1}
+.hero .m{color:var(--ink2);font-size:.88rem;margin-top:.25rem;position:relative;z-index:1}
+.dur{display:flex;align-items:center;gap:.6rem;margin-top:.6rem;position:relative;z-index:1}
+.dur>span{color:var(--ink2);font-size:.8rem;font-weight:600;flex:none}
+.dur .seg{flex:1;min-width:0;background:var(--card)}
+.dur .seg button{flex:1;padding:0;height:1.95rem;font-size:.78rem}
+.hero.nodur .dur{display:none}
 .start{margin-top:.6rem;border-radius:999px;background:var(--acc);color:#fff;height:2.35rem;padding:0 1.25rem 0 .85rem;font-weight:600;font-size:.95rem;display:inline-flex;align-items:center;gap:.6rem;box-shadow:0 .5rem 1.2rem rgba(108,140,255,.32);position:relative;z-index:1}
 .start i{width:1.4rem;height:1.4rem;border-radius:50%;background:#fff;display:grid;place-items:center}
 .start i svg{width:.55rem;height:.55rem;fill:var(--acc)}
-.art{position:absolute;right:-2.4rem;top:-2.4rem;width:9.5rem;height:9.5rem;pointer-events:none;opacity:.7}
+.art{position:absolute;right:-2.6rem;bottom:-2.6rem;width:9rem;height:9rem;pointer-events:none;opacity:.7}
 .art i{position:absolute;border-radius:50%;display:block}
 .art .a{inset:0;border:1.5px dashed var(--acc2);opacity:.6;animation:spin 50s linear infinite}
 .art .b{inset:22%;border:1.5px solid var(--acc2);opacity:.35}
@@ -398,7 +407,7 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
   </div>
   <div class="greet">
     <div class="k" id="greetK"></div>
-    <h1>Ready for today's practice?</h1>
+    <h1><span class="long">Ready for today's practice?</span><span class="short">Ready to practise?</span></h1>
   </div>
   <div class="modes" id="modes">
     <button data-m="full" aria-pressed="true">Full</button>
@@ -408,6 +417,7 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
   <div class="hero">
     <h2 id="heroT"></h2>
     <div class="m" id="heroM"></div>
+    <div class="dur" id="dur" role="group" aria-label="Scales length"><span>Scales</span><div class="seg" id="durSeg"><button data-v="300">5 min</button><button data-v="600">10 min</button><button data-v="900">15 min</button><button data-v="1200">20 min</button><button data-v="0">Open</button></div></div>
     <button class="start" id="startBtn"><i><svg viewBox="0 0 10 10"><path d="M2 1l7 4-7 4z"/></svg></i>Start</button>
     <div class="art"><i class="a"></i><i class="b"></i><svg class="artmark" viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke-linecap="round"><circle cx="49.06" cy="49.66" r="30.00" stroke="currentColor" stroke-width="1.0"/><circle cx="48.99" cy="48.39" r="29.10" stroke="currentColor" stroke-width="1.0"/><circle cx="50.29" cy="47.22" r="28.20" stroke="#D33021" stroke-width="1.25"/><circle cx="52.57" cy="47.34" r="27.30" stroke="currentColor" stroke-width="1.0"/><circle cx="54.56" cy="49.36" r="26.40" stroke="currentColor" stroke-width="1.0"/><circle cx="54.76" cy="52.75" r="25.50" stroke="#D33021" stroke-width="1.25"/><circle cx="52.40" cy="55.93" r="24.60" stroke="currentColor" stroke-width="1.0"/><circle cx="47.99" cy="57.02" r="23.70" stroke="currentColor" stroke-width="1.0"/></g></svg></div>
   </div>
@@ -575,7 +585,6 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
     <div class="row"><div class="l"><b>Freedom after scales</b><span>Three minutes of freedom at the end</span></div><button class="sw" id="freedomSw" role="switch" aria-checked="false" aria-label="Freedom after scales"></button></div>
     <div class="row"><div class="l"><b>Draw from</b><span id="deckSub"></span></div><div class="seg" id="deckSeg"><button data-v="both">Both</button><button data-v="sensations">Sensations</button><button data-v="places">Places</button></div></div>
     <div class="row"><div class="l"><b>Rest between scales</b><span>Optional pause before the next chime</span></div><div class="seg" id="restSeg"><button data-v="0">Off</button><button data-v="30">30s</button><button data-v="60">1m</button><button data-v="120">2m</button></div></div>
-    <div class="row col"><div class="l"><b>Scales session</b><em id="tgtSub"></em></div><div class="seg wide" id="tgtSeg"><button data-v="300">5 min</button><button data-v="600">10 min</button><button data-v="900">15 min</button><button data-v="1200">20 min</button><button data-v="0">Open</button></div></div>
     <div class="row"><div class="l"><b>Vibrate on chime</b><span>Where supported</span></div><button class="sw" id="hapticSw" role="switch" aria-checked="true" aria-label="Vibrate"></button></div>
   </div>
   <div class="group">
@@ -867,10 +876,9 @@ let homeMode = "full";
 function renderHome(){
   const h = new Date().getHours();
   $("greetK").textContent = (h < 5 ? "Still up" : h < 12 ? "Good morning" : h < 17 ? "Good afternoon" : "Good evening") + " · " + new Date().toLocaleDateString("en-GB", { weekday:"long", day:"numeric", month:"long" });
-  const sm = settings.scaleDur / 60 * SCALES;
-  const tap = settings.advance === "tap";
-  const tg = settings.target ? `about ${settings.target / 60} min` : "open-ended";
-  const t = homeMode === "full" ? [tap ? "Breathing, then scales" : `A ${sm + 5}-minute practice for today`, tap ? `5 min breathing · scales at your own pace, ${tg}` : `5 min breathing · 5 perceptions · ${sm} min`] : homeMode === "breath" ? ["A 5-minute breathing practice", "Arrive, settle, and open your hearing"] : [tap ? (settings.target ? `Scales, ${tg}` : "Scales, open-ended") : `${sm} minutes of scales`, tap ? "Each perception stays until you tap" : "Five perceptions, drawn at random"];
+  const t = homeMode === "full" ? ["Breathing, then scales", "5 min breathing, then scales at your pace"] : homeMode === "breath" ? ["Breathing practice", "Five minutes to arrive and settle"] : ["Scales", "Each perception stays until you tap"];
+  document.querySelector(".hero").classList.toggle("nodur", homeMode === "breath");
+  $("durSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === settings.target ? "true" : "false"));
   $("heroT").textContent = t[0]; $("heroM").textContent = t[1];
   $("modes").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.m === homeMode ? "true" : "false"));
   renderWeek(store.get("dm.log", []));
@@ -882,7 +890,6 @@ function renderHome(){
   $("guideSub").textContent = settings.guide === "silent" ? "Perception, then silence" : "Short release lines when you let it go";
   $("advSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === settings.advance ? "true" : "false"));
   $("advSub").textContent = settings.advance === "tap" ? "Stay with it until it fades, then tap" : `Moves on after ${settings.scaleDur / 60} minutes`;
-  $("tgtSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === settings.target ? "true" : "false"));
   $("suppSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === settings.suppTarget ? "true" : "false"));
   $("deckSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.v === settings.deck ? "true" : "false"));
   $("restSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === settings.rest ? "true" : "false"));
@@ -890,7 +897,6 @@ function renderHome(){
   $("lumpSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === settings.lumpRounds ? "true" : "false"));
   $("freedomSw").setAttribute("aria-checked", settings.freedomAfter);
   renderSupp(store.get("dm.log", []));
-  $("tgtSub").textContent = settings.target ? `Closes on your next tap after ${settings.target / 60} min` : "Until you end it";
   sliderUI("volChime", Math.round(settings.volChime * 100)); sliderLabels();
 }
 function renderWeek(log){
@@ -956,7 +962,7 @@ $("hapticSw").addEventListener("click", e => { settings.haptic = !settings.hapti
 $("lenSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.scaleDur = +b.dataset.v; save(); renderHome(); });
 $("guideSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.guide = b.dataset.v; save(); renderHome(); vibrate(10); });
 $("advSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.advance = b.dataset.v; save(); renderHome(); vibrate(10); });
-$("tgtSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.target = +b.dataset.v; save(); renderHome(); vibrate(10); });
+$("durSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.target = +b.dataset.v; save(); renderHome(); vibrate(10); toast(settings.target ? `Scales close on your next tap after ${settings.target / 60} minutes` : "Scales stay open until you end them"); });
 $("deckSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.deck = b.dataset.v; save(); renderHome(); });
 $("restSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.rest = +b.dataset.v; save(); renderHome(); });
 $("suppSeg").addEventListener("click", e => { const b = e.target.closest("button"); if(!b) return; settings.suppTarget = +b.dataset.v; save(); renderHome(); });
@@ -1158,14 +1164,14 @@ $("recExport").addEventListener("click", async () => {
 });
 
 /* ---------- refresh: pull down on the home screen, or the settings button ---------- */
-const VERSION = "20261129-1214";
+const VERSION = "20261129-1236";
 $("verSub").textContent = "Build " + VERSION;
 function hardReload(){ toast("Updating…"); const u = new URL(location.href); u.searchParams.set("v", Date.now()); setTimeout(() => location.replace(u.toString()), 150); }
 $("updateBtn").addEventListener("click", hardReload);
 (function(){
   let y0 = null, pulled = 0; const ptr = $("ptr"), home = $("home");
   home.addEventListener("touchstart", e => { if(window.scrollY <= 0 && home.classList.contains("on")) y0 = e.touches[0].clientY; else y0 = null; }, { passive:true });
-  home.addEventListener("touchmove", e => { if(y0 == null) return; pulled = Math.max(0, e.touches[0].clientY - y0); if(pulled > 10){ ptr.style.transform = `translateY(${Math.min(pulled * 0.4, 70) - 48}px)`; ptr.classList.toggle("arm", pulled > 110); $("ptrT").textContent = pulled > 110 ? "Release to update" : "Pull to refresh"; } }, { passive:true });
+  home.addEventListener("touchmove", e => { if(y0 == null) return; pulled = Math.max(0, e.touches[0].clientY - y0); if(pulled > 10){ ptr.style.transform = `translateY(${Math.min(pulled * 0.4, 70) - 48 + (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--sat")) || 0)}px)`; ptr.classList.toggle("arm", pulled > 110); $("ptrT").textContent = pulled > 110 ? "Release to update" : "Pull to refresh"; } }, { passive:true });
   const end = () => { if(y0 != null && pulled > 110) hardReload(); y0 = null; pulled = 0; ptr.style.transform = ""; ptr.classList.remove("arm"); };
   home.addEventListener("touchend", end); home.addEventListener("touchcancel", end);
 })();
