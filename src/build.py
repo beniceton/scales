@@ -17,7 +17,7 @@ def mp3_duration(raw):
     except Exception:
         return None
 
-# ---- voice packs from the clip cache ----
+# ---- voice packs: which clips exist for each narrator, and how long they run (the audio itself is served from clips/) ----
 packs = []
 for n in script["narrators"]:
     d = os.path.join(ROOT, "clips", n["voice_id"])
@@ -25,10 +25,10 @@ for n in script["narrators"]:
     for text in all_lines(script):
         cid = line_id(text); p = os.path.join(d, cid + ".mp3")
         if os.path.exists(p) and os.path.getsize(p) > 1000:
-            raw = open(p, "rb").read(); clips[cid] = base64.b64encode(raw).decode()
-            dur = mp3_duration(raw)
+            clips[cid] = 1
+            dur = mp3_duration(open(p, "rb").read())
             if dur: durs[cid] = dur
-    packs.append({"voice": n["name"], "provider": "elevenlabs", "dur": durs, "clips": clips})
+    packs.append({"voice": n["name"], "provider": "elevenlabs", "base": f"clips/{n['voice_id']}/", "dur": durs, "clips": clips})
     print(f"{n['name']}: {len(clips)}/{len(all_lines(script))} clips")
 # default narrator first
 packs.sort(key=lambda p: 0 if any(n["name"] == p["voice"] and n.get("default") for n in script["narrators"]) else 1)

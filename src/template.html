@@ -608,6 +608,7 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
     <div class="row col"><div class="l"><b>Pace</b><em id="paceLbl"></em></div><div class="slider"><svg class="i" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><input type="range" id="pace" min="70" max="115" step="1" aria-label="Narration pace"></div></div>
     <div class="row"><div class="l"><b>Record my own voice</b><span id="recSub"></span></div><button class="link" id="recBtn">Open</button></div>
     <div class="row"><div class="l"><b>Voice packs</b><span id="packSub"></span></div><button class="link" id="packBtn">Manage</button></div>
+    <div class="row"><div class="l"><b>Offline</b><span id="offSub"></span></div><button class="link" id="offBtn">Save</button></div>
   </div>
   <div class="bar2"><button class="pill" id="testVoice">Hear a line</button><button class="pill primary" id="closeVoice">Done</button></div>
 </div>
@@ -707,13 +708,37 @@ function choosePack(){
 const packName = () => pack ? String(pack.voice) : "Device voice";
 function clipUrl(id){
   if(!pack) return null; if(urlCache.has(id)) return urlCache.get(id);
-  let c = pack.clips[id];
-  if(!c && pack === mine){ const fb = PACKS.find(p => /archer/i.test(p.voice)) || PACKS[0]; c = fb && fb.clips[id]; if(!c) return null; }
+  let src = pack, c = pack.clips[id];
+  if(!c && pack === mine){ src = PACKS.find(p => /archer/i.test(p.voice)) || PACKS[0]; c = src && src.clips[id]; }
   if(!c) return null;
-  if(c.blob){ const url = URL.createObjectURL(c.blob); urlCache.set(id, url); return url; }
-  const b64 = typeof c === "string" ? c : c.b, mime = typeof c === "string" ? "audio/mpeg" : (c.m || "audio/mpeg");
-  const bin = atob(b64), bytes = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
-  const url = URL.createObjectURL(new Blob([bytes], { type:mime })); urlCache.set(id, url); return url;
+  let url;
+  if(src.base) url = src.base + id + ".mp3";                                   /* served from the site, cached by the service worker */
+  else if(c.blob) url = URL.createObjectURL(c.blob);
+  else { const b64 = typeof c === "string" ? c : c.b, mime = typeof c === "string" ? "audio/mpeg" : (c.m || "audio/mpeg");
+    const bin = atob(b64), bytes = new Uint8Array(bin.length); for(let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+    url = URL.createObjectURL(new Blob([bytes], { type:mime })); }
+  urlCache.set(id, url); return url;
+}
+/* a clip is fetched (the service worker keeps a copy for next time) and played from a local blob URL, exactly as the embedded clips were */
+const blobUrls = new Map();
+function getClip(id){
+  const u = clipUrl(id); if(!u) return Promise.resolve(null);
+  if(!/^clips\//.test(u)) return Promise.resolve(u);
+  if(blobUrls.has(u)) return Promise.resolve(blobUrls.get(u));
+  return fetch(u).then(r => { if(!r.ok) throw 0; return r.blob(); }).then(b => { const o = URL.createObjectURL(b); blobUrls.set(u, o); return o; }).catch(() => null);
+}
+/* fetch clips a little ahead of when they are spoken, so the narration starts on time */
+function prefetch(texts){ try{ texts.forEach(t => getClip(lineId(t))); }catch(e){} }
+async function saveVoiceOffline(){
+  if(!pack || !pack.base){ toast(pack ? "This voice is already on the phone" : "Choose a narrator first"); return; }
+  const ids = Object.keys(pack.clips), name = packName(); let done = 0, failed = 0; $("offBtn").disabled = true;
+  for(let i = 0; i < ids.length; i += 6){
+    await Promise.all(ids.slice(i, i + 6).map(id => fetch(pack.base + id + ".mp3").then(r => { if(r.ok) done++; else failed++; }).catch(() => failed++)));
+    $("offSub").textContent = `Saving ${name}… ${done} of ${ids.length}`;
+  }
+  $("offBtn").disabled = false;
+  if(failed){ $("offSub").textContent = `${done} saved, ${failed} didn't download. Try again with a better signal.`; }
+  else { store.set("dm.offline." + pack.voice, Date.now()); $("offSub").textContent = `${name} is saved on this phone (${done} lines)`; toast(`${name} saved for offline use`); }
 }
 function clipDur(text){ const id = lineId(text); let d = pack && pack.dur && pack.dur[id]; if(!d && pack === mine){ const fb = PACKS[0]; d = fb && fb.dur && fb.dur[id]; } return (d || (0.55 * text.split(/\s+/).length + 0.8)) / settings.pace; }
 function seqDur(parts){ return parts.reduce((a, t) => a + clipDur(t), 0) + GAP * (parts.length - 1); }
@@ -736,7 +761,9 @@ function renderVoice(){
   const nMine = mine ? Object.keys(mine.clips).length : 0; $("recSub").textContent = nMine ? `${nMine} of ${allLines().length} lines recorded` : "Use your own voice, or Andre's";
   $("packState").textContent = pack ? `${packName()}: ${Object.keys(pack.clips).length} recorded lines. ${covered} of ${perceptions.length} perceptions have audio; anything else uses the device voice.` : "The device voice is in use.";
   $("removePack").style.display = imported ? "" : "none";
-  $("foot").textContent = (pack ? `Narrated by ${packName()}` : "Narrated by your device voice") + (navigator.onLine === false ? " · no connection, working offline" : " · works offline");
+  $("offSub").textContent = pack && pack.base ? (store.get("dm.offline." + pack.voice) ? `${packName()} is saved on this phone` : "Save this voice to the phone for use without signal") : "Already on the phone";
+  $("offBtn").style.display = pack && pack.base ? "" : "none";
+  $("foot").textContent = (pack ? `Narrated by ${packName()}` : "Narrated by your device voice") + (navigator.onLine === false ? " · no connection" : "");
   $("voiceLbl").textContent = "Voice: " + packName();
   sliderUI("volNarr", Math.round(settings.volNarr * 100)); sliderUI("pace", Math.round(settings.pace * 100)); sliderLabels();
 }
@@ -765,16 +792,20 @@ function unlockAudio(){
   try{ graph(); if(actx.state === "suspended") actx.resume(); }catch(e){}
   try{ if("speechSynthesis" in window && !speechSynthesis.getVoices().length){ const u = new SpeechSynthesisUtterance(" "); u.volume = 0; speechSynthesis.speak(u); } }catch(e){}
 }
-function stopSpeech(){ queue = []; onQueueDone = null; try{ if(audioEl){ audioEl.onended = null; audioEl.pause(); } }catch(e){} try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} }
+let speakGen = 0;
+function stopSpeech(){ queue = []; onQueueDone = null; speakGen++; try{ if(audioEl){ audioEl.onended = null; audioEl.pause(); } }catch(e){} try{ if("speechSynthesis" in window) speechSynthesis.cancel(); }catch(e){} }
 let onQueueDone = null;
 function speak(parts, force, done){ if(!force && (settings.volNarr <= 0 || muted)) return; stopSpeech(); queue = parts.slice(); onQueueDone = done || null; nextPart(); }
 function nextPart(){
   const text = queue.shift(); if(text == null){ const cb = onQueueDone; onQueueDone = null; cb && cb(); return; }
   if(running && curCue && curCue.release) $("prompt").textContent = text;
   const after = () => setTimeout(nextPart, queue.length ? GAP * 1000 : 0);
-  const url = clipUrl(lineId(text));
-  if(url){ const a = ensureAudio(); a.onended = after; a.onerror = () => { a.onended = null; tts(text, after); }; a.src = url; graph(); a.play().then(() => applyRate(a)).catch(() => { a.onended = null; tts(text, after); }); }
-  else tts(text, after);
+  const gen = speakGen;
+  getClip(lineId(text)).then(url => {
+    if(gen !== speakGen) return;                           /* speech was stopped or restarted while the clip was loading */
+    if(url){ const a = ensureAudio(); a.onended = after; a.onerror = () => { a.onended = null; tts(text, after); }; a.src = url; graph(); a.play().then(() => applyRate(a)).catch(() => { a.onended = null; tts(text, after); }); }
+    else tts(text, after);
+  });
 }
 function pickVoice(){ if(!("speechSynthesis" in window)) return; const vs = speechSynthesis.getVoices().filter(v => /^en/i.test(v.lang)); if(!vs.length) return; const rich = v => /enhanced|premium|neural|natural|siri/i.test(v.name); voice = vs.find(v => rich(v) && /en-GB/i.test(v.lang)) || vs.find(rich) || vs.find(v => /en-GB/i.test(v.lang)) || vs[0]; }
 if("speechSynthesis" in window){ pickVoice(); speechSynthesis.addEventListener("voiceschanged", pickVoice); }
@@ -810,6 +841,7 @@ function makeScale(perception, i){
   const D = settings.scaleDur, g = settings.guide, cues = []; let t0 = 6;
   const rel = T.scaleCues.slice(4).map(x => x[1]);
   if(settings.advance === "tap"){
+    prefetch([perception + "."]);
     cues.push({ t:6, parts:[perception + "."], show:"", perc:true });
     return { kind:"scale", open:true, title:perception, label:`Scale ${i + 1}`, dur:0, cues, release:g === "silent" ? [] : rel };
   }
@@ -951,6 +983,7 @@ $("scrim").addEventListener("click", closeSheets);
 $("closeSettings").addEventListener("click", closeSheets); $("closeVoice").addEventListener("click", closeSheets); $("cancelPerc").addEventListener("click", closeSheets);
 $("closePack").addEventListener("click", () => { renderVoice(); openSheet("voiceSheet"); });
 $("packBtn").addEventListener("click", () => { $("packStatus").textContent = ""; openSheet("packSheet"); });
+$("offBtn").addEventListener("click", saveVoiceOffline);
 $("editBtn").addEventListener("click", () => { $("percEdit").value = perceptions.join("\n"); openSheet("percSheet"); });
 $("savePerc").addEventListener("click", () => { const list = Array.from(new Set($("percEdit").value.split("\n").map(l => l.trim()).filter(Boolean))); if(list.length < SCALES){ toast("Keep at least five perceptions"); return; } perceptions = list; store.set("dm.perceptions", perceptions); closeSheets(); toast("Saved"); });
 $("resetPerc").addEventListener("click", () => { $("percEdit").value = T.perceptions.join("\n"); });
@@ -1007,8 +1040,14 @@ async function holdScreen(){ try{ if("wakeLock" in navigator) wake = await navig
 function releaseScreen(){ try{ wake && wake.release(); }catch(e){} wake = null; }
 document.addEventListener("visibilitychange", () => { if(document.visibilityState === "visible" && running && !paused) holdScreen(); });
 function setIcons(){ $("pauseIcon").innerHTML = paused ? ICON.play : ICON.pause; $("pauseBtn").setAttribute("aria-label", paused ? "Resume" : "Pause"); $("muteIcon").innerHTML = muted ? ICON.muted : ICON.sound; $("muteLbl").textContent = muted ? "muted" : "sound"; }
+function warmClips(){
+  const t = [];
+  if(EX[mode]) t.push(...EXL(mode), ...(mode === "lump" ? EXL("freedom") : []));
+  else { if(mode !== "scales") t.push(...T.breath.map(x => x[1]), T.endBreath); if(mode !== "breath") t.push(T.intro, T.endScales, ...T.scaleCues.map(x => x[1]).filter(Boolean), ...drawn.map(p => p + ".")); if(settings.freedomAfter) t.push(...EXL("freedom")); }
+  prefetch(t.filter(Boolean));
+}
 function start(m){
-  mode = m; buildPhases(); unlockAudio();
+  mode = m; buildPhases(); unlockAudio(); warmClips();
   running = true; paused = false; muted = false; releasing = false; curIdx = -1; curCue = null;
   sessionBefore = 0; sessionAt = performance.now(); scalesBefore = 0; scalesAt = performance.now();
   const dots = $("dots"); dots.innerHTML = ""; if(mode !== "breath" && !EX[mode] && settings.advance !== "tap") for(let i = 0; i < SCALES; i++) dots.appendChild(document.createElement("i"));
