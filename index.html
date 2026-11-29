@@ -2,7 +2,7 @@
 <html lang="en-GB">
 <head>
 <meta charset="utf-8">
-<meta name="build" content="20261012-1815">
+<meta name="build" content="20261129-1156">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="theme-color" id="metaTheme" content="#F3F4F8">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -575,7 +575,7 @@ input[type=range]::-moz-range-thumb{width:1.5rem;height:1.5rem;border-radius:50%
     <div class="row"><div class="l"><b>Freedom after scales</b><span>Three minutes of freedom at the end</span></div><button class="sw" id="freedomSw" role="switch" aria-checked="false" aria-label="Freedom after scales"></button></div>
     <div class="row"><div class="l"><b>Draw from</b><span id="deckSub"></span></div><div class="seg" id="deckSeg"><button data-v="both">Both</button><button data-v="sensations">Sensations</button><button data-v="places">Places</button></div></div>
     <div class="row"><div class="l"><b>Rest between scales</b><span>Optional pause before the next chime</span></div><div class="seg" id="restSeg"><button data-v="0">Off</button><button data-v="30">30s</button><button data-v="60">1m</button><button data-v="120">2m</button></div></div>
-    <div class="row"><div class="l"><b>Scales session</b><span id="tgtSub"></span></div><div class="seg" id="tgtSeg"><button data-v="600">10</button><button data-v="900">15</button><button data-v="1200">20</button><button data-v="0">Open</button></div></div>
+    <div class="row col"><div class="l"><b>Scales session</b><em id="tgtSub"></em></div><div class="seg wide" id="tgtSeg"><button data-v="300">5 min</button><button data-v="600">10 min</button><button data-v="900">15 min</button><button data-v="1200">20 min</button><button data-v="0">Open</button></div></div>
     <div class="row"><div class="l"><b>Vibrate on chime</b><span>Where supported</span></div><button class="sw" id="hapticSw" role="switch" aria-checked="true" aria-label="Vibrate"></button></div>
   </div>
   <div class="group">
@@ -890,7 +890,7 @@ function renderHome(){
   $("lumpSeg").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", +b.dataset.v === settings.lumpRounds ? "true" : "false"));
   $("freedomSw").setAttribute("aria-checked", settings.freedomAfter);
   renderSupp(store.get("dm.log", []));
-  $("tgtSub").textContent = settings.target ? `Minutes. New perceptions until then; it closes on your next tap` : "Keeps going until you end it";
+  $("tgtSub").textContent = settings.target ? `Closes on your next tap after ${settings.target / 60} min` : "Until you end it";
   sliderUI("volChime", Math.round(settings.volChime * 100)); sliderLabels();
 }
 function renderWeek(log){
@@ -1158,7 +1158,7 @@ $("recExport").addEventListener("click", async () => {
 });
 
 /* ---------- refresh: pull down on the home screen, or the settings button ---------- */
-const VERSION = "20261012-1815";
+const VERSION = "20261129-1156";
 $("verSub").textContent = "Build " + VERSION;
 function hardReload(){ toast("Updating…"); const u = new URL(location.href); u.searchParams.set("v", Date.now()); setTimeout(() => location.replace(u.toString()), 150); }
 $("updateBtn").addEventListener("click", hardReload);
